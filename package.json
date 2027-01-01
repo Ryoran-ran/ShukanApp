@@ -1,6 +1,6 @@
 {
   "name": "life-map",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
@@ -13,11 +13,13 @@
     "login:install": "node scripts/login.mjs install",
     "login:remove": "node scripts/login.mjs remove",
     "prepare": "node scripts/plan-schema.mjs",
-    "prebuild": "node scripts/plan-schema.mjs",
+    "prebuild": "npm run version:check && node scripts/plan-schema.mjs",
     "predev": "node scripts/plan-schema.mjs",
     "pretest": "node scripts/plan-schema.mjs",
     "build:pages": "LIFE_MAP_PAGES=1 npm run build",
-    "test:pages": "playwright test --config=playwright.pages.config.ts"
+    "test:pages": "playwright test --config=playwright.pages.config.ts",
+    "version:check": "node scripts/version.mjs check",
+    "version:bump": "node scripts/version.mjs bump"
   },
   "dependencies": {
     "@types/qrcode": "^1.5.6",

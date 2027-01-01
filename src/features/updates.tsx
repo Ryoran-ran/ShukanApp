@@ -1,3 +1,5 @@
+import releases from '../releases.json'
+import { pages } from '../app/edition'
 import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { useApp } from './shared'
@@ -89,6 +91,48 @@ export function UpdateNotice() {
     </p>
   ) : null
 }
+function VersionLabel() {
+  const build = process.env.NEXT_PUBLIC_APP_BUILD
+  return (
+    <small>
+      {pages ? 'GitHub Pages版' : 'ローカル版'} ・{' '}
+      <strong>v{process.env.NEXT_PUBLIC_APP_VERSION}</strong>
+      {build && ' ・ ' + build}
+    </small>
+  )
+}
+
+function ReleaseHistory() {
+  return (
+    <details className="releaseHistory">
+      <summary>更新履歴</summary>
+      {releases.map(({ version, changes }) => (
+        <div key={version}>
+          <strong>v{version}</strong>
+          {version === process.env.NEXT_PUBLIC_APP_VERSION && <small>　使用中</small>}
+          <ul>
+            {changes.map((change, index) => (
+              <li key={index}>{change}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </details>
+  )
+}
+
+export function LocalVersion() {
+  return (
+    <section className="panel stack">
+      <div className="row">
+        <h2>アプリ情報</h2>
+        <VersionLabel />
+      </div>
+      <ReleaseHistory />
+    </section>
+  )
+}
+
 export function AppUpdate() {
   const { busy } = useApp()
   const { ready, status, check, checking } = useAppUpdates()
@@ -115,7 +159,7 @@ export function AppUpdate() {
           <RefreshCw />
           アプリの更新
         </h2>
-        <small>GitHub Pages版 ・ {process.env.NEXT_PUBLIC_APP_VERSION}</small>
+        <VersionLabel />
       </div>
       <small>
         記録はこの端末に保存されます。Macとの自動同期は利用できません。アプリを更新しても保存済みの記録は残ります。
@@ -132,6 +176,7 @@ export function AppUpdate() {
           </button>
         )}
       </div>
+      <ReleaseHistory />
     </section>
   )
 }
