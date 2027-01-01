@@ -1,0 +1,101 @@
+import { expect, test, Page } from '@playwright/test'
+import { planFile } from './plan-fixture'
+const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
+async function start(p: Page) {
+  await p.goto('/#settings')
+  await button(p, '人生計画をインポート').click()
+  await p.locator('dialog input[type=file]').setInputFiles(planFile())
+}
+test('人生計画の取消・部分確定・再開・候補の承認', async ({ page: p }) => {
+  await p.setViewportSize({ width: 375, height: 812 })
+  await start(p)
+  const age = p.getByLabel('年初年齢の反映方法')
+  await expect(age).toHaveValue('')
+  expect(
+    await p.locator('dialog .modalbody').evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1)
+  await button(p, 'キャンセル').click()
+  await start(p)
+  await button(p, '選択した内容を取り込む').click()
+  await expect(p.locator('dialog')).toContainText('保留 1項目')
+  await button(p, '完了').click()
+  await p.reload()
+  await start(p)
+  await expect(p.locator('dialog')).toContainText('一部取込済み')
+  await expect(button(p, '選択した内容を取り込む')).toBeDisabled()
+  await age.selectOption('take')
+  await button(p, '選択した内容を取り込む').click()
+  await button(p, '年間目標を開く').click()
+  await expect(p.getByRole('heading', { name: '窓辺を彩る' })).toHaveCount(1)
+  await expect(p.getByRole('heading', { name: '緑を増やす' })).toBeVisible()
+  await p.getByText('達成基準　1件').click()
+  await expect(p.getByText(/花が咲いた/)).toBeVisible()
+  await start(p)
+  await expect(p.locator('dialog')).toContainText('この人生計画は取込済み')
+  await p.keyboard.press('Escape')
+  await expect(button(p, '下書きを確認')).toBeVisible()
+  await button(p, '内容を確認').click()
+  await button(p, '目標点を確定').click()
+  await expect(p.getByRole('heading', { name: /取込候補.*1件/ })).toBeVisible()
+  await button(p, '下書きを確認').click()
+  await button(p, '編集').click()
+  await p.getByLabel('目的・理由').fill('景色を楽しむ')
+  p.once('dialog', async (d) => {
+    expect(d.type()).toBe('confirm')
+    await d.accept()
+  })
+  await button(p, '保存する').click()
+  await expect(p.getByText('達成基準と実績')).toBeVisible()
+  await p.getByRole('link', { name: '設定', exact: true }).click()
+  await button(p, '内容を確認').click()
+  await expect(p.getByLabel('ノルマ名')).toHaveValue('水やり')
+  await expect(p.getByLabel('週の目標量')).toHaveValue('')
+  await p.getByLabel('週の目標量').fill('2')
+  await p.getByLabel('この行動を行う理由').fill('花を育てる')
+  await p.locator('dialog input[type=checkbox]').check()
+  p.once('dialog', async (d) => {
+    expect(d.type()).toBe('confirm')
+    await d.accept()
+  })
+  await p.getByRole('dialog').getByRole('button', { name: '内容を確認' }).click()
+  await expect(p.getByRole('heading', { name: /取込候補/ })).toHaveCount(0)
+  await p.getByRole('link', { name: '今週', exact: true }).click()
+  await expect(p.getByText('0 / 2 回')).toBeVisible()
+})
+test('I06 別タブの更新後は保存を中止', async ({ page: p, context }) => {
+  await start(p)
+  await expect(p.getByLabel('年初年齢の反映方法')).toBeVisible()
+  const other = await context.newPage()
+  await start(other)
+  await other.getByLabel('年初年齢の反映方法').selectOption('take')
+  await button(other, '選択した内容を取り込む').click()
+  await expect(button(other, '完了')).toBeVisible()
+  const alert = p.waitForEvent('dialog')
+  const click = button(p, '選択した内容を取り込む').click()
+  const warning = await alert
+  expect(warning.message()).toContain('データが更新されました')
+  await warning.accept()
+  await click
+  await expect(button(p, '完了')).toHaveCount(0)
+})
+test('I06 保存途中の容量エラーで全体をロールバック', async ({ page: p }) => {
+  await start(p)
+  await expect(p.getByLabel('年初年齢の反映方法')).toBeVisible()
+  await p.evaluate(() => {
+    const put = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
+      if (this.name === 'replica') throw new DOMException('容量不足', 'QuotaExceededError')
+      return put.apply(this, args)
+    }
+  })
+  const alert = p.waitForEvent('dialog')
+  const click = button(p, '選択した内容を取り込む').click()
+  const warning = await alert
+  expect(warning.message()).toContain('容量不足')
+  await warning.accept()
+  await click
+  await p.reload()
+  await start(p)
+  await expect(p.getByLabel('年初年齢の反映方法')).toBeVisible()
+  await expect(p.locator('dialog')).not.toContainText('取込済み')
+})

@@ -1,0 +1,113 @@
+import { planFile, sample } from './plan-fixture'
+import { test, expect, Page } from '@playwright/test'
+import { workbook } from './workbook'
+const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
+async function openSync(p: Page) {
+  await p.getByRole('link', { name: '設定', exact: true }).click()
+  await button(p, '端末同期を開く').click()
+}
+async function home(p: Page) {
+  await p.getByRole('link', { name: '今週', exact: true }).click()
+  await expect(p.getByRole('heading', { name: '今週の目標' })).toBeVisible()
+}
+test('QR登録・双方向・オフライン復帰・競合・解除', async ({ browser, page: mac }) => {
+  test.setTimeout(95000)
+  const mobile = await browser.newContext({ viewport: { width: 375, height: 812 } })
+  const phone = await mobile.newPage()
+  for (const p of [mac, phone]) {
+    p.on('pageerror', (e) => {
+      throw e
+    })
+    p.on('dialog', async (d) => {
+      if (d.type() === 'alert') throw Error(d.message())
+      await d.accept()
+    })
+  }
+  await mac.goto('/')
+  await button(mac, '年間目標を作成').click()
+  await mac.getByLabel('目標名').fill('読書する')
+  await mac.getByLabel('目的・理由').fill('創作を楽しむ')
+  await mac.getByLabel('基準の内容').fill('短編を書く')
+  await button(mac, '保存する').click()
+  await mac.getByLabel('ノルマ名').fill('図書館')
+  await mac.getByLabel('この行動を行う理由').fill('調べる')
+  await mac.getByLabel('週の目標量').fill('3')
+  await mac.getByRole('checkbox').check()
+  await button(mac, '内容を確認').click()
+  await mac.getByRole('link', { name: '人生マップ' }).click()
+  await button(mac, 'Excelから取り込む').click()
+  await mac.locator('dialog input[type=file]').setInputFiles(workbook())
+  await button(mac, '取り込む').click()
+  await expect(button(mac, '園芸')).toBeVisible()
+  await mac.getByRole('link', { name: '設定', exact: true }).click()
+  await button(mac, '人生計画をインポート').click()
+  const plan = sample()
+  plan.visions[0].title = '水耕栽培'
+  plan.quotaDrafts = []
+  plan.confidenceTargets = []
+  await mac.locator('dialog input[type=file]').setInputFiles(planFile(plan))
+  await button(mac, '選択した内容を取り込む').click()
+  await button(mac, '完了').click()
+  await openSync(mac)
+  await button(mac, 'Macで同期を有効にする').click()
+  await button(mac, '登録用QRコードを表示').click()
+  const url = await mac.getByLabel('招待URL').inputValue()
+  expect(url.startsWith('https://127.0.0.1:3477/#join/')).toBeTruthy()
+  await phone.goto(url)
+  await phone.getByRole('checkbox').check()
+  await button(phone, '登録をリクエスト').click()
+  await expect(button(mac, '一致を確認して許可')).toBeVisible()
+  const code = await phone.getByRole('heading', { name: /^\d{6}$/ }).innerText()
+  await expect(mac.getByRole('heading', { name: code })).toBeVisible()
+  await button(mac, '一致を確認して許可').click()
+  await expect(phone.getByText('同期完了').last()).toBeVisible()
+  await expect(mac.getByText('同期完了').last()).toBeVisible()
+  await phone.getByRole('link', { name: '人生マップ' }).click()
+  await expect(button(phone, '園芸')).toBeVisible()
+  await phone.goto(new URL('/#goals/2027', url).href)
+  await expect(phone.getByRole('heading', { name: '窓辺を彩る' })).toBeVisible()
+  await expect(phone.getByRole('heading', { name: '緑を増やす' })).toBeVisible()
+  const other = await browser.newPage()
+  await other.goto(url)
+  await other.getByRole('checkbox').check()
+  await button(other, '登録をリクエスト').click()
+  await expect(other.locator('main [role=alert]')).toContainText('無効')
+  await other.close()
+  await home(phone)
+  await expect(phone.getByText('0 / 3 回')).toBeVisible()
+  await home(mac)
+  await phone.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+  await mobile.setOffline(true)
+  for (const page of [mac, phone]) {
+    await button(page, '+1').click()
+    await expect(page.getByText('1 / 3 回')).toBeVisible()
+  }
+  await mobile.setOffline(false)
+  for (const p of [mac, phone]) await expect(p.getByText('2 / 3 回')).toBeVisible({ timeout: 15000 })
+  await phone.reload()
+  await expect(phone.getByText('2 / 3 回')).toBeVisible()
+  await mobile.setOffline(true)
+  for (const p of [phone, mac]) {
+    await p.getByRole('link', { name: '振り返り', exact: true }).click()
+    await p.getByLabel('できたこと・良かったこと').fill(p === mac ? '庭の作業' : '運動')
+    await button(p, '週次レビューを保存').click()
+    await expect(button(p, '週次レビューを保存')).toBeEnabled()
+  }
+  await expect(mac.locator('a.local')).toContainText('確認待ち')
+  await mobile.setOffline(false)
+  await openSync(phone)
+  await expect(phone.getByText(/同じ項目が両方/)).toBeVisible({ timeout: 15000 })
+  await phone
+    .getByLabel(/この端末/)
+    .first()
+    .check()
+  await button(phone, '選択して同期').click()
+  await expect(phone.getByText('同期完了').last()).toBeVisible({ timeout: 15000 })
+  await mac.reload()
+  await expect(mac.getByLabel('できたこと・良かったこと')).toHaveValue('運動')
+  await openSync(mac)
+  await button(mac, '登録解除').click()
+  await expect(phone.getByText(/端末の登録を確認/).last()).toBeVisible()
+  await button(mac, '同期を停止して全端末を解除').click()
+  await mobile.close()
+})

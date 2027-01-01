@@ -1,0 +1,893 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Life Map Import v1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "life-map-import"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "bundleId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "settings": {
+      "$ref": "#/$defs/settings"
+    },
+    "annualThemes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/theme"
+      },
+      "maxItems": 100
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/category"
+      },
+      "maxItems": 100
+    },
+    "visions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vision"
+      },
+      "maxItems": 500
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/milestone"
+      },
+      "maxItems": 5000
+    },
+    "annualGoals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/goal"
+      },
+      "maxItems": 500
+    },
+    "confidenceAssessments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assessment"
+      },
+      "maxItems": 5000
+    },
+    "confidenceTargets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/target"
+      },
+      "maxItems": 100
+    },
+    "quotaDrafts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/quotaDraft"
+      },
+      "maxItems": 500
+    }
+  },
+  "required": [
+    "format",
+    "schemaVersion",
+    "bundleId",
+    "revision",
+    "settings",
+    "annualThemes",
+    "categories",
+    "visions",
+    "milestones",
+    "annualGoals",
+    "confidenceAssessments",
+    "confidenceTargets",
+    "quotaDrafts"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "properties": {
+        "locale": {
+          "const": "ja-JP"
+        },
+        "timezone": {
+          "const": "Asia/Tokyo"
+        },
+        "baseYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "baseAgeAtJan1": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 150
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        }
+      },
+      "required": [
+        "locale",
+        "timezone",
+        "baseYear",
+        "baseAgeAtJan1",
+        "targetYear"
+      ],
+      "additionalProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        }
+      },
+      "required": [
+        "year",
+        "theme",
+        "statement"
+      ],
+      "additionalProperties": false
+    },
+    "category": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "sortOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "sortOrder"
+      ],
+      "additionalProperties": false
+    },
+    "vision": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "categoryKey": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "currentState": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idealState": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "successDescription": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "excelRow": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "excelCategory": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idealSource": {
+          "anyOf": [
+            {
+              "enum": [
+                "excel",
+                "conversation",
+                "assistant_proposal"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "categoryKey",
+        "title",
+        "currentState",
+        "idealState",
+        "reason",
+        "successDescription",
+        "targetYear",
+        "excelRow",
+        "excelCategory",
+        "idealSource"
+      ],
+      "additionalProperties": false
+    },
+    "milestone": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "visionKey": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "excelCell": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{1,3}[1-9][0-9]{0,5}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "controllability": {
+          "enum": [
+            "outcome",
+            "state",
+            "action"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "visionKey",
+        "year",
+        "description",
+        "excelCell",
+        "controllability"
+      ],
+      "additionalProperties": false
+    },
+    "criterion": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "controllability": {
+          "enum": [
+            "outcome",
+            "state",
+            "action"
+          ]
+        },
+        "measurementType": {
+          "enum": [
+            "qualitative",
+            "binary",
+            "quantitative"
+          ]
+        },
+        "source": {
+          "enum": [
+            "excel",
+            "conversation",
+            "assistant_proposal"
+          ]
+        },
+        "confidenceItem": {
+          "anyOf": [
+            {
+              "enum": [
+                "self_acceptance",
+                "composure",
+                "accept_strengths",
+                "self_expression",
+                "resilience"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetValue": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "comparison": {
+          "enum": [
+            "gte",
+            "lte",
+            "eq"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "controllability",
+        "measurementType",
+        "source",
+        "confidenceItem"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "measurementType": {
+                "const": "quantitative"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "targetValue",
+              "unit",
+              "comparison"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetValue"
+                  ]
+                },
+                {
+                  "required": [
+                    "unit"
+                  ]
+                },
+                {
+                  "required": [
+                    "comparison"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "goal": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "categoryKey": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "visionKey": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasonSource": {
+          "anyOf": [
+            {
+              "enum": [
+                "excel",
+                "conversation",
+                "assistant_proposal"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "const": "draft"
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criterion"
+          },
+          "maxItems": 100
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relatedMilestoneKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "key",
+        "categoryKey",
+        "visionKey",
+        "year",
+        "title",
+        "reason",
+        "reasonSource",
+        "status",
+        "criteria",
+        "notes",
+        "relatedMilestoneKeys"
+      ],
+      "additionalProperties": false
+    },
+    "scores": {
+      "type": "object",
+      "properties": {
+        "self_acceptance": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "composure": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accept_strengths": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "self_expression": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resilience": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "self_acceptance",
+        "composure",
+        "accept_strengths",
+        "self_expression",
+        "resilience"
+      ],
+      "additionalProperties": false
+    },
+    "assessment": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "kind": {
+          "enum": [
+            "baseline",
+            "monthly"
+          ]
+        },
+        "dateOrMonth": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"
+        },
+        "scores": {
+          "$ref": "#/$defs/scores"
+        },
+        "evidenceByItem": {
+          "type": "object",
+          "properties": {
+            "self_acceptance": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "composure": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "accept_strengths": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "self_expression": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "resilience": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "self_acceptance",
+            "composure",
+            "accept_strengths",
+            "self_expression",
+            "resilience"
+          ],
+          "additionalProperties": false
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "dateOrMonth",
+        "scores",
+        "evidenceByItem",
+        "note"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "baseline"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "dateOrMonth": {
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "dateOrMonth": {
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "scores": {
+          "$ref": "#/$defs/scores"
+        },
+        "requiresConfirmation": {
+          "const": true
+        }
+      },
+      "required": [
+        "year",
+        "scores",
+        "requiresConfirmation"
+      ],
+      "additionalProperties": false
+    },
+    "quotaDraft": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "annualGoalKey": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "measurementType": {
+          "enum": [
+            "count",
+            "duration",
+            "check"
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requiresConfirmation": {
+          "const": true
+        }
+      },
+      "required": [
+        "key",
+        "annualGoalKey",
+        "title",
+        "reason",
+        "measurementType",
+        "target",
+        "unit",
+        "requiresConfirmation"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

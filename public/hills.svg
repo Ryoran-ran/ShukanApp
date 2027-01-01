@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 260" fill="none">
+<defs>
+ <linearGradient id="sky" x2=".14" y2="1"><stop stop-color="#dcf0eb"/><stop offset="1" stop-color="#faf7df"/></linearGradient>
+ <linearGradient id="mist"><stop offset=".29" stop-color="#e6f3ed"/><stop offset=".60" stop-color="#e6f3ed" stop-opacity="0"/></linearGradient>
+ <linearGradient id="front" x2="1" y2=".5"><stop stop-color="#98cbb1"/><stop offset="1" stop-color="#44967f"/></linearGradient>
+ <g id="fir"><path d="M0 0V-15" stroke="#407867" stroke-width="2"/><path d="M0-60Q-4-45-9-34L-6-35-13-21-9-22-16-8Q0-4 16-8L9-22 13-21 6-35 9-34Q4-45 0-60" fill="currentColor"/><path d="M0-53V-7L11-9 6-23 9-21 4-35 6-34Z" fill="#245d56" opacity=".18"/></g>
+ <g id="trees"><use href="#fir" transform="translate(0 -1) scale(.62)"/><use href="#fir" transform="translate(16 -2) scale(.91)"/><use href="#fir" transform="translate(33 0) scale(.5)"/></g>
+ <path id="bird" d="M0 0q6-1 10 5 2-6 9-7" stroke="#53857d" stroke-width="1.8" stroke-linecap="round"/>
+ <g id="tuft" stroke="#356e5d" opacity=".6" stroke-linecap="round" stroke-width="1.5"><path d="m0 0-4-5M3-2l1-7M6 0l4-4"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1080v260H0z"/>
+<circle cx="744" cy="88" r="46" fill="#fff9d6" opacity=".5"/>
+<circle cx="744" cy="88" r="35" fill="#ffda8b"/>
+<path fill="#fff" opacity=".78" d="M495 82q7-8 23-9 12-20 34-12 24-25 51 2 19-2 25 12 13-2 24 7zM850 53q10-11 23-7 24-29 43 1 13-3 20 6zM644 96q12-8 28-6 11-18 34-7 10-1 17 8 25 0 32 5z"/>
+<use href="#bird" x="622" y="42"/><use href="#bird" transform="translate(651 55) scale(.74)"/><use href="#bird" transform="translate(665 29) scale(.62)"/>
+<path fill="#c4dfd8" d="M265 169Q363 144 417 152T540 120Q600 84 686 148L790 101Q831 78 876 94L955 130Q1020 89 1080 83V260H265Z"/>
+<path fill="#a4d2c6" d="M235 224Q300 175 396 183T560 151Q597 144 651 118T729 124Q768 148 810 146Q880 113 956 107T1080 60V260H235Z"/>
+<path fill="#82bba9" d="M460 226Q550 164 626 171T788 144Q888 79 999 123L1080 98V260H460Z"/>
+<g color="#7eb39d"><use href="#trees" transform="translate(1042 126) scale(.75)"/><use href="#trees" transform="translate(595 183) scale(.5)"/><use href="#trees" transform="translate(530 183) scale(.3)"/></g>
+<path fill="#c0dca4" d="M275 260Q415 194 507 201Q608 204 748 154Q893 94 972 119L1080 156V260Z"/>
+<path fill="#a1ca8e" d="M523 260Q620 217 762 173Q926 104 980 123L1080 163V260Z"/>
+<path fill="#76b495" d="M327 260Q472 167 616 180Q738 182 880 260Z"/>
+<path fill="url(#front)" d="M657 260Q777 209 886 193T1080 125V260Z"/>
+<path d="M908 116C885 119 864 125 882 128C933 138 887 149 826 159C778 168 740 176 784 188C857 207 908 214 827 260H729C839 228 769 219 735 201C677 171 765 159 819 151C888 141 903 137 878 132C850 127 870 120 908 116Z" fill="#fff1c9"/>
+<path d="M910 116V63" stroke="#396158" stroke-width="3" stroke-linecap="round"/>
+<path d="M911 64C928 58 937 76 957 67L946 80 954 92C932 99 927 81 911 89Z" fill="#ee9063"/>
+<g color="#529882"><use href="#trees" transform="translate(550 198) scale(.8)"/><use href="#trees" transform="translate(999 152) scale(.95)"/><use href="#fir" transform="translate(969 143) scale(.54)"/></g>
+<g color="#348673"><use href="#trees" transform="translate(453 227) scale(1.1)"/><use href="#trees" transform="translate(953 199) scale(.95)"/><use href="#fir" transform="translate(627 214) scale(.77)"/></g>
+<path fill="#509b80" d="M282 260Q413 207 522 222T711 260Z"/>
+<path fill="#357d6b" d="M883 260Q983 202 1080 193V260Z"/>
+<g color="#276d5e"><use href="#trees" transform="translate(999 229) scale(1.65)"/><use href="#fir" transform="translate(1074 207) scale(1.39)"/><use href="#trees" transform="translate(503 269) scale(1.33)"/></g>
+<use href="#tuft" x="875" y="181"/><use href="#tuft" x="666" y="208"/><use href="#tuft" x="605" y="249"/><use href="#tuft" x="907" y="230"/>
+<g fill="#fee09a"><circle cx="589" cy="230" r="3"/><circle cx="575" cy="237" r="2"/><circle cx="937" cy="216" r="3"/><circle cx="947" cy="222" r="2"/><circle cx="923" cy="219" r="2"/></g>
+<path fill="url(#mist)" d="M0 0h1080v260H0z"/>
+</svg>
