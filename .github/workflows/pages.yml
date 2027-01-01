@@ -53,3 +53,29 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  tag:
+    name: Tag the first successful deployment of each version
+    needs: deploy
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Record the deployed commit without moving existing tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(jq -er '.version' package.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          ref="refs/tags/$tag"
+          existing=$(git ls-remote --refs origin "$ref")
+          if [[ -n "$existing" ]]; then
+            echo "$tag already exists. Keeping its original commit."
+          else
+            git push origin "$GITHUB_SHA:$ref"
+          fi

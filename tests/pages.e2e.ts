@@ -1,3 +1,4 @@
+import { version } from '../package.json'
 import { test, expect } from '@playwright/test'
 import { planFile } from './plan-fixture'
 test('Pages版で取込・更新・オフライン再起動後も記録を保持する', async ({
@@ -37,6 +38,13 @@ test('Pages版で取込・更新・オフライン再起動後も記録を保持
   expect(await page.evaluate(() => caches.keys())).toEqual(['life-map-pages-ShukanApp-next'])
   await context.setOffline(true)
   await page.reload()
+  await expect(page.getByText('v' + version, { exact: true }).first()).toBeVisible()
+  await page.getByText('更新履歴', { exact: true }).click()
+  await expect(page.getByText('使用中', { exact: true })).toBeVisible()
+  await expect(page.getByText('v1.0.0', { exact: true })).toBeVisible()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0)
   await page.getByRole('button', { name: '下書きを確認' }).click()
   await expect(page.getByRole('heading', { name: '窓辺を彩る' })).toBeVisible()
   expect(bad).toEqual([])

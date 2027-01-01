@@ -1,4 +1,4 @@
-import { AppUpdate } from './updates'
+import { AppUpdate, LocalVersion } from './updates'
 import { pages } from '../app/edition'
 import { Excel } from './excel'
 import { Proposals } from './portable'
@@ -68,6 +68,7 @@ export function Settings() {
             </button>
           </section>
         )}
+        {!pages && <LocalVersion />}
         <section className="panel" key={s.updatedAt}>
           <Form
             submit={(f) =>

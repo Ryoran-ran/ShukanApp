@@ -1190,3 +1190,20 @@ dialog:has(.planIntro) {
     padding-inline: 0;
   }
 }
+
+.releaseHistory > div {
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.releaseHistory > div + div {
+  margin-top: 14px;
+}
+.releaseHistory strong {
+  color: #175746;
+  font-variant-numeric: tabular-nums;
+}
+.releaseHistory ul {
+  padding-left: 1.4em;
+  margin: 4px 0 0;
+}

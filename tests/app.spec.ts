@@ -1,3 +1,4 @@
+import { version } from '../package.json'
 import { test, expect, Page } from '@playwright/test'
 
 const btn = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
@@ -27,6 +28,12 @@ test('AC20 layouts', async ({ page: p }) => {
     for (const label of ['今週', '人生マップ', '年間目標', '振り返り', '設定']) {
       await nav(p, label)
       await noOverflow(p)
+      if (label === '設定') {
+        await expect(p.getByText('v' + version, { exact: true }).first()).toBeVisible()
+        await p.getByText('更新履歴', { exact: true }).click()
+        await expect(p.getByText('使用中', { exact: true })).toBeVisible()
+        await noOverflow(p)
+      }
       if (label === '振り返り')
         for (const tab of ['月次', '四半期', '年次']) {
           await btn(p, tab).click()
